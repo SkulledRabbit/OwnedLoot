@@ -23,9 +23,13 @@ You need [XIVLauncher](https://goatcorp.github.io/) with Dalamud, and [LazyLoot]
 2. Under **Custom Plugin Repositories**, paste this link, press **+**, and save:
 
    ```
-   https://raw.githubusercontent.com/SkulledRabbit/OwnedLoot/main/repo.json
+   https://raw.githubusercontent.com/SkulledRabbit/FFXIVmods/main/repo.json
    ```
+
+   It holds [all of my plugins](https://github.com/SkulledRabbit/FFXIVmods), and you choose which to install.
 3. Type `/xlplugins`, search for **Owned Loot**, and install it.
+
+**Installed from this plugin's own link?** That link keeps working, so you don't have to change anything. Just don't add both.
 
 **Coming from the zip version?** Turn it off and remove it from your dev plugins first, or both will run at once. Your settings and scans are kept.
 
@@ -169,7 +173,7 @@ On other systems, add `-p:DalamudLibPath=/path/to/dalamud/` with the slash at th
 | `LazyLootBridge.cs` | Everything that touches LazyLoot |
 | `tests/` | Automated tests, with a small stand-in for LazyLoot |
 
-**To release a new version**, raise the number in `src/OwnedLoot.csproj`, `src/OwnedLoot.json` and `repo.json`, build it, and put `OwnedLoot.dll`, `OwnedLoot.json` and `OwnedLoot.deps.json` from `src/bin` in `dist/OwnedLoot.zip`. The workflow in `.github/workflows/build.yml` runs the tests and checks that the numbers match. Players then get the update in the plugin installer.
+**To release a new version**, raise the number in `src/OwnedLoot.csproj`, `src/OwnedLoot.json` and `repo.json`, build it, and put `OwnedLoot.dll`, `OwnedLoot.json` and `OwnedLoot.deps.json` from `src/bin` in `dist/OwnedLoot.zip`. The workflow in `.github/workflows/build.yml` runs the tests and checks that the numbers match. [FFXIVmods](https://github.com/SkulledRabbit/FFXIVmods) picks up the new `repo.json` within about half an hour, and players then get the update in the plugin installer.
 
 ## Credits and licence
 
