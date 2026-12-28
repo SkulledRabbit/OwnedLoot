@@ -1,112 +1,183 @@
 # Owned Loot
 
-A Dalamud plugin for FFXIV that makes [LazyLoot](https://github.com/PunishXIV/LazyLoot) skip gear you already own.
+A [Dalamud](https://github.com/goatcorp/Dalamud) plugin for FINAL FANTASY XIV that makes [LazyLoot](https://github.com/PunishXIV/LazyLoot) skip gear you already own. It checks your armoire, glamour dresser, bags, saddlebags and retainers, so LazyLoot only rolls on pieces you're missing.
 
-LazyLoot can greed old gear for your armoire, but it doesn't know what's already in there. Owned Loot looks through your storage and adds a Pass rule to LazyLoot for every piece you have, so it only rolls on what you're missing.
+Nothing has to be added by hand. New gear is put on the skip list about a second after you get it, and taken off again when you no longer have it.
 
-> [!WARNING]
-> **This plugin is vibe coded.** The code was written by AI (Claude) from SkulledRabbit's ideas and requests. The rule, timing and saving logic has automated tests, but the parts that read your storage in the game can't be tested that way. Expect bugs, and check what it does before you trust it with loot you care about.
+> [!IMPORTANT]
+> **This plugin is vibe coded. All of the code in this repository, and this README, was written by Claude, Anthropic's AI model.** The repository's owner came up with the idea and decided how it should behave. The rules, timing and saved files have automated tests, but reading your storage in the game can't be tested that way. If you use, review or build on this code, please do so with that in mind.
+
+- [Install](#install)
+- [Using it](#using-it)
+- [How it works](#how-it-works)
+- [Limits](#limits)
+- [Removing it](#removing-it)
+- [For developers](#for-developers)
+- [Credits and licence](#credits-and-licence)
 
 ## Install
 
-You need LazyLoot installed and turned on.
+You need [XIVLauncher](https://goatcorp.github.io/) with Dalamud, and [LazyLoot](https://github.com/PunishXIV/LazyLoot).
 
-1. In the game, type `/xlsettings` and open **Experimental**.
-2. Under **Custom Plugin Repositories**, paste this link, press **+**, then save:
+1. In game, type `/xlsettings` and open the **Experimental** tab.
+2. Under **Custom Plugin Repositories**, paste this link, press **+**, and save:
 
    ```
    https://raw.githubusercontent.com/SkulledRabbit/OwnedLoot/main/repo.json
    ```
+3. Type `/xlplugins`, search for **Owned Loot**, and install it.
 
-3. Type `/xlplugins`, search for **Owned Loot**, and install it. Updates show up there too.
+**Coming from the zip version?** Turn it off and remove it from your dev plugins first, or both will run at once. Your settings and scans are kept.
 
-If you installed it earlier from a zip as a dev plugin, turn that copy off and remove its path from **Dev Plugin Locations** first.
+## Using it
 
-## First run
-
-Type `/ownedloot` to open the window, then open each of these once per character. The game only loads their contents when you do.
+`/ownedloot` opens the window. The first time, open each of these once on every character, because the game only loads them when you do:
 
 - Armoire
 - Glamour dresser
 - Saddlebag
 - Each retainer's inventory
 
-Bags, armoury chest and equipped gear are read without any help.
+Your bags, armoury chest and equipped gear are read without any help.
 
-### LazyLoot settings
+| Setting | What it does |
+|---|---|
+| **Keep LazyLoot updated automatically** | Turn this off to stop changing LazyLoot's rules. The ones already there stay. |
+| **Pass** or **Do nothing** | What LazyLoot does with gear you own. **Do nothing** leaves the roll to you. |
+| **Only skip gear that can go in the armoire** | Ignores all other gear |
+| **Count gear in** | Which places count as owning something |
+| **Scan now** | Scans and checks LazyLoot straight away |
+| **Remove my rules** (hold Ctrl) | Takes this plugin's rules out of LazyLoot and turns automatic updates off |
+| **Forget scans** (hold Ctrl) | Clears what was saved for this character, for example after dismissing a retainer |
 
-To need upgrades and new mounts, and greed the armoire gear you're missing:
+### Setting up LazyLoot
 
-- Type `/fulf need`, then `/fulf on`.
-- Turn on the rule for items when your equipped item of the same type has a higher item level, and set it to **Greed**. It starts on Pass.
-- Turn off "Pass on items I can't use with current job", the flat item level cutoff, and the seal value rule.
+To need upgrades and new mounts, and greed armoire gear you're missing:
 
-The Owned Loot window lists any of these that still need changing. LazyLoot will also greed other old gear that isn't for the armoire.
+1. Type `/fulf need`, then `/fulf on`.
+2. In `/lazy`, turn on the rule for items when your equipped item of the same type has a higher item level, and change it from **Pass** to **Greed**.
+3. Turn off **Pass on items I can't use with current job**, the item level cutoff and the seal value rule.
+
+The Owned Loot window lists anything here that still needs changing.
 
 ## How it works
 
-**1. It finds out what you own.** It reads the item lists the game already has loaded: armoire, glamour dresser (including pieces stored inside outfits), bags, armoury chest, equipped gear, saddlebags, and retainers' bags and worn gear. Items on the market board aren't counted. High quality and normal versions count as the same piece.
+```mermaid
+flowchart TD
+    A[Gear changes, or a storage window opens] --> B[Wait a second for the game to catch up]
+    B --> C[Read every place that is loaded]
+    C --> D[Save what was seen for this character]
+    D --> E[Combine it all into one list of owned gear]
+    E --> F[Compare the list with LazyLoot's rules]
+    F --> G[Add rules for new gear]
+    F --> H[Remove rules for gear that is gone]
+```
 
-**2. It remembers what it can't see.** The armoire, dresser, saddlebags and retainers are only visible after you open them, so the last contents seen are saved for each character.
+### 1. Deciding when to scan
 
-**3. It updates LazyLoot's item rules.** Every owned piece gets a rule set to Pass, or Do nothing if you prefer. LazyLoot keeps its settings in memory and rewrites its file whenever it saves, so editing `LazyLoot.json` while playing would be undone. Owned Loot changes the live rules instead, then has LazyLoot save them.
+There is no constant scanning. A scan happens when:
 
-**4. It keeps track of which rules are its own.** Gear you no longer have loses its rule. Rules you made yourself are never changed or removed. If you change one of Owned Loot's rules or switch it off, it becomes yours and is left alone.
-
-### When it scans
-
-It doesn't scan on a constant timer. It scans when:
-
-- a piece of gear enters or leaves your storage, about a second later
-- you open or close the armoire, dresser, saddlebag or a retainer's inventory, with a few quick rechecks while the contents load
+- a piece of gear enters or leaves your storage
+- you open or close the armoire, dresser, saddlebag or a retainer's inventory
 - you log in or change zones
 - LazyLoot is turned on or updated
-- you open the Owned Loot window, change a setting, or click **Scan now**
+- you open the window, change a setting or press **Scan now**
 
-Potions, materials, durability and spiritbond changes don't trigger anything.
+Several drops at once share one scan. Potions, materials, durability and spiritbond don't cause any, which matters because the game reports those constantly in combat. After a storage window opens, it is checked once a second for about six seconds, because its contents can arrive late.
 
-## Settings
+### 2. Reading what you own
 
-| Setting | What it does |
-| --- | --- |
-| Keep LazyLoot updated automatically | Turn off to stop changing LazyLoot's rules. Existing rules stay. |
-| Pass / Do nothing | What LazyLoot does with gear you own. Do nothing leaves the roll to you. |
-| Only skip gear that can go in the armoire | Ignores all other gear. |
-| Count gear in | Which places count as owning something. |
-| Scan now | Scans and rechecks LazyLoot straight away. |
-| Remove my rules | Hold Ctrl. Takes out every rule Owned Loot made and turns automatic updates off. |
-| Forget scans | Hold Ctrl. Clears the saved scans for this character, for example after dismissing a retainer. |
+Only gear is counted. High quality and normal versions are treated as the same piece.
 
-## Good to know
+| Place | When it can be read |
+|---|---|
+| Bags, armoury chest, equipped gear | Any time |
+| Armoire | After you open it |
+| Glamour dresser | After you open it, until you change zones |
+| Saddlebags | After you open them |
+| Retainers' bags and worn gear | Only while that retainer's inventory is open |
 
-- Item rules beat almost everything else in LazyLoot, including upgrades and the weekly lockout setting.
-- If two copies of something new drop in the same chest, LazyLoot may roll on both.
-- For a second copy of a ring, switch off that ring's rule in LazyLoot.
-- LazyLoot shares its rules between characters. Owned Loot swaps its own when you log in.
-- LazyLoot has no public way to edit its rules, so a LazyLoot update could break this. If its settings can't be recognised, Owned Loot says so and changes nothing.
+A dresser slot can hold a whole outfit, so the pieces inside it are counted one by one, and missing ones are left out. Items you have for sale on the market board aren't counted.
 
-## Safety and privacy
+### 3. Remembering the rest
 
-- It only reads from the game. It makes no rolls itself, sends no game commands, and never connects to the internet.
-- It writes only to its own folder and to LazyLoot's settings.
-- Before its first change, it copies LazyLoot's settings to `%appdata%\XIVLauncher\pluginConfigs\OwnedLoot\LazyLoot.backup.json`.
-- Third-party tools are against Square Enix's terms of service. Use at your own risk.
+The last contents of the armoire, dresser, saddlebags and each retainer are saved for every character. A place that isn't loaded is never mistaken for an empty one. If a saved file is damaged, it is set aside and scanning starts over.
 
-## Uninstall
+### 4. Updating LazyLoot
 
-With LazyLoot turned on, hold Ctrl and click **Remove my rules**, then uninstall. Otherwise the rules stay in LazyLoot.
+Every owned piece gets an item rule in LazyLoot, set to **Pass** by default. LazyLoot keeps its settings in memory and rewrites its whole file each time it saves, so a change made to `LazyLoot.json` while you play would be lost. This plugin changes the rules LazyLoot has loaded, then has LazyLoot save them.
 
-## Problems
+LazyLoot's settings are copied once, before the first change.
 
-[Open an issue](https://github.com/SkulledRabbit/OwnedLoot/issues) with what the Owned Loot window says and any related lines from `/xllog`.
+### 5. Leaving your own rules alone
 
-## Build it yourself
+The plugin remembers which rules it made and only touches those.
 
-You need the .NET 10 SDK, and XIVLauncher run at least once with Dalamud on.
+- A rule you made yourself always wins, even for gear you own.
+- If you change one of the plugin's rules or switch it off, it becomes yours. That is how you make an exception.
+- LazyLoot shares its rules between characters, so the plugin swaps its own when you log in on another one.
+
+### What it reads and writes
+
+| Reads | Writes |
+|---|---|
+| The gear in your storage | Item rules in LazyLoot's settings |
+| Your character's ID, to keep characters apart | Its settings and saved scans |
+| LazyLoot's settings | One copy of LazyLoot's settings from before the first change |
+
+It makes no web requests, sends nothing to the game's servers and makes no rolls itself. LazyLoot does the rolling.
+
+## Limits
+
+- **Big game patches break it for a while.** It has to be checked and rebuilt when Dalamud moves to a new API level.
+- **LazyLoot updates can break it.** LazyLoot has no official way for other plugins to change its rules. If its settings aren't recognised, the plugin says so and changes nothing.
+- **Two copies in one chest:** LazyLoot may roll on both, because you don't own either yet.
+- **Second copies:** if you want two of the same ring, switch off that ring's rule in LazyLoot.
+- **Skip rules beat LazyLoot's other settings**, including upgrades and the weekly lockout option.
+- **Other old gear is still greeded.** LazyLoot can't tell armoire gear from the rest.
+- **Changes made while the plugin is off** aren't seen until you open that storage again.
+
+Third-party tools are against the game's terms of service. Use this at your own risk.
+
+If something looks wrong, open an issue with what the window says and any lines about Owned Loot from `/xllog`.
+
+## Removing it
+
+1. With LazyLoot turned on, hold Ctrl and press **Remove my rules**. Otherwise the rules stay in LazyLoot.
+2. Uninstall it in `/xlplugins`.
+
+The copy of your old LazyLoot settings is `LazyLoot.backup.json`, in `%appdata%\XIVLauncher\pluginConfigs\OwnedLoot`.
+
+## For developers
+
+Building needs the .NET 10 SDK and a Dalamud installation:
 
 ```
 dotnet build src -c Release
 dotnet run --project tests/Tests
 ```
 
-For a new version, change the number in `src/OwnedLoot.csproj`, `src/OwnedLoot.json` and `repo.json`, then replace `dist/OwnedLoot.zip`. It holds `OwnedLoot.dll`, `OwnedLoot.json` and `OwnedLoot.deps.json` from `src/bin`.
+On other systems, add `-p:DalamudLibPath=/path/to/dalamud/` with the slash at the end.
+
+| File | Contents |
+|---|---|
+| `Plugin.cs`, `MainWindow.cs`, `Configuration.cs` | Start-up, command, window, settings |
+| `ScanSchedule.cs` | When a scan is due |
+| `GameReader.cs` | Everything that reads from the game |
+| `CharacterStore.cs` | Saved scans for each character |
+| `RuleSync.cs` | Which rules to add, change and remove |
+| `LazyLootBridge.cs` | Everything that touches LazyLoot |
+| `tests/` | Automated tests, with a small stand-in for LazyLoot |
+
+**To release a new version**, raise the number in `src/OwnedLoot.csproj`, `src/OwnedLoot.json` and `repo.json`, build it, and put `OwnedLoot.dll`, `OwnedLoot.json` and `OwnedLoot.deps.json` from `src/bin` in `dist/OwnedLoot.zip`. The workflow in `.github/workflows/build.yml` runs the tests and checks that the numbers match. Players then get the update in the plugin installer.
+
+## Credits and licence
+
+- Code and documentation written by **Claude** (Anthropic).
+- [Dalamud](https://github.com/goatcorp/Dalamud), [FFXIVClientStructs](https://github.com/aers/FFXIVClientStructs) and [Lumina](https://github.com/NotAdam/Lumina), which it is built on.
+- [LazyLoot](https://github.com/PunishXIV/LazyLoot), which does the rolling. Its source was used to learn how its rules work.
+- [Dungeon Drip](https://github.com/Spibane/DungeonDrip), whose source was used to learn how the armoire, dresser and retainers are read.
+
+No licence has been chosen yet. This project isn't affiliated with Square Enix, Anthropic, or the plugins named here.
+
+FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd.
