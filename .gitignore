@@ -3,3 +3,4 @@ obj/
 .vs/
 *.user
 *.zip
+!dist/OwnedLoot.zip

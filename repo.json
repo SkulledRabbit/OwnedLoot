@@ -1,0 +1,25 @@
+[
+  {
+    "Author": "SkulledRabbit",
+    "Name": "Owned Loot",
+    "InternalName": "OwnedLoot",
+    "AssemblyVersion": "1.2.0.0",
+    "Punchline": "Makes LazyLoot skip gear you already own.",
+    "Description": "Scans your armoire, glamour dresser, bags, armoury chest, saddlebags and retainers, and keeps matching skip rules in LazyLoot's item list.\n\nUse /ownedloot to open the window.",
+    "RepoUrl": "https://github.com/SkulledRabbit/OwnedLoot",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "Tags": [
+      "loot",
+      "armoire",
+      "glamour"
+    ],
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "DownloadCount": 0,
+    "LastUpdate": 1798483937,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/SkulledRabbit/OwnedLoot/main/dist/OwnedLoot.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/SkulledRabbit/OwnedLoot/main/dist/OwnedLoot.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/SkulledRabbit/OwnedLoot/main/dist/OwnedLoot.zip"
+  }
+]

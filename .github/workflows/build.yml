@@ -25,6 +25,16 @@ jobs:
         run: dotnet build src -c Release
       - name: Test
         run: dotnet run --project tests/Tests
+      - name: Check versions match
+        shell: pwsh
+        run: |
+          Expand-Archive dist/OwnedLoot.zip packaged
+          $source = (Get-Content src/OwnedLoot.json | ConvertFrom-Json).AssemblyVersion
+          $listed = (Get-Content repo.json | ConvertFrom-Json)[0].AssemblyVersion
+          $packaged = (Get-Content packaged/OwnedLoot.json | ConvertFrom-Json).AssemblyVersion
+          $dll = (Get-Item packaged/OwnedLoot.dll).VersionInfo.FileVersion
+          "source $source, repo.json $listed, package $packaged, dll $dll"
+          if (@($source, $listed, $packaged, $dll | Select-Object -Unique).Count -ne 1) { exit 1 }
       - uses: actions/upload-artifact@v4
         with:
           name: OwnedLoot
