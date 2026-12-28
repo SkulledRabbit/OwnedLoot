@@ -1,0 +1,34 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Get Dalamud
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive dalamud.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
+      - name: Build
+        run: dotnet build src -c Release
+      - name: Test
+        run: dotnet run --project tests/Tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OwnedLoot
+          path: |
+            src/bin/OwnedLoot.dll
+            src/bin/OwnedLoot.json
+            src/bin/OwnedLoot.deps.json
