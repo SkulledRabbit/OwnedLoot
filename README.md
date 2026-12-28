@@ -178,6 +178,6 @@ On other systems, add `-p:DalamudLibPath=/path/to/dalamud/` with the slash at th
 - [LazyLoot](https://github.com/PunishXIV/LazyLoot), which does the rolling. Its source was used to learn how its rules work.
 - [Dungeon Drip](https://github.com/Spibane/DungeonDrip), whose source was used to learn how the armoire, dresser and retainers are read.
 
-No licence has been chosen yet. This project isn't affiliated with Square Enix, Anthropic, or the plugins named here.
+Licensed under the [GNU AGPL v3](LICENSE). This project isn't affiliated with Square Enix, Anthropic, or the plugins named here.
 
 FINAL FANTASY is a registered trademark of Square Enix Holdings Co., Ltd.
